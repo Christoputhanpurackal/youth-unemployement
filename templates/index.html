@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Youth Unemployment Predictor</title>
+
+  <!-- Select2 for searchable dropdown -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: Arial, sans-serif; background:#f6f8fb; padding:30px; }
+    .card { width:720px; margin:auto; background:white; padding:22px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.08);}
+    label { display:block; margin-top:12px; font-weight:600; }
+    select, input { width:100%; padding:10px; margin-top:6px; border-radius:6px; border:1px solid #ddd; }
+    button { margin-top:18px; width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:6px; font-size:16px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Youth Unemployment Predictor</h2>
+
+    <form action="/predict" method="post" id="predictForm">
+      <label for="country">Country</label>
+      <select id="country" name="country" required>
+        <option value="">Select or type to search...</option>
+        {% for c in countries %}
+          <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="countrycode">Country Code</label>
+      <select id="countrycode" name="countrycode" required>
+        <option value="">First pick a country</option>
+      </select>
+
+      <label for="year">Year</label>
+      <input type="number" name="year" id="year" min="1900" max="2100" placeholder="e.g. 2024" required>
+
+      <button type="submit">Predict</button>
+    </form>
+  </div>
+
+  <!-- JS libs -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <script>
+    $(document).ready(function(){
+      // make country dropdown searchable
+      $('#country').select2({ placeholder: "Select or search a country", allowClear: true });
+
+      // when country changes, fetch codes
+      $('#country').on('change', function(){
+        const selected = $(this).val();
+        $('#countrycode').empty().append('<option value="">Loading...</option>');
+
+        // call backend endpoint
+        $.ajax({
+          url: '/get_country_codes',
+          type: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify({country: selected}),
+          success: function(codes){
+            $('#countrycode').empty();
+            if (!codes || codes.length === 0) {
+              $('#countrycode').append('<option value="">No codes found</option>');
+            } else {
+              $('#countrycode').append('<option value="">Select code</option>');
+              codes.forEach(function(c){
+                $('#countrycode').append('<option value="'+c+'">'+c+'</option>');
+              });
+            }
+          },
+          error: function(){
+            $('#countrycode').empty().append('<option value="">Error fetching codes</option>');
+          }
+        });
+      });
+
+    });
+  </script>
+</body>
+</html>

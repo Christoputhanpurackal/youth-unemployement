@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Prediction result</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f6f8fb; padding:30px; }
+    .card { width:720px; margin:auto; background:white; padding:22px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.08);}
+    a { color:#2563eb; text-decoration:none; }
+    pre { background:#f3f4f6; padding:12px; border-radius:6px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Prediction Result</h2>
+
+    {% if error %}
+      <p style="color:crimson;"><strong>Error:</strong> {{ error }}</p>
+      {% if traceback %}
+        <pre>{{ traceback }}</pre>
+      {% endif %}
+      <a href="/">Back</a>
+    {% else %}
+      <p><strong>Country:</strong> {{ country }}</p>
+      <p><strong>Country Code:</strong> {{ countrycode }}</p>
+      <p><strong>Year:</strong> {{ year }}</p>
+      <h3>Predicted Youth Unemployment: {{ unemployment }}%</h3>
+      <a href="/">Make another prediction</a>
+    {% endif %}
+  </div>
+</body>
+</html>
